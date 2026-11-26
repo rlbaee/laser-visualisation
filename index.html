@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#091314" />
+    <meta
+      name="description"
+      content="A little ray tracing studio. Shape light with mirrors, prisms and time."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%2317282b'/%3E%3Cpath d='M8 20h12M20 20l10-8M20 20l10 8' stroke='%23d4f871' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='3.2' fill='%23d4f871'/%3E%3C/svg%3E"
+    />
+    <title>Prism — a light playground</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Prism home">
+          <span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i
+          ></span>
+          <span class="brand-name"
+            >prism<span class="brand-dot">.</span
+            ><small>LIGHT STUDIO</small></span
+          >
+        </a>
+        <div class="top-divider"></div>
+        <div class="project-title">
+          <span class="eyebrow">YOUR OPTICS PLAYGROUND</span>
+          <label class="select-wrap" for="preset-select">
+            <select id="preset-select" aria-label="Choose an experiment">
+              <option value="spectrum">Spectrum study</option>
+              <option value="maze">Mirror maze</option>
+              <option value="orbit">Inside the mirror tube</option>
+              <option value="double">Double prism</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </label>
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="run-state">
+          <span class="live-dot"></span
+          ><span id="run-label">LIVE SIMULATION</span>
+        </div>
+        <div class="toolbar-divider"></div>
+        <button
+          class="icon-button"
+          id="undo-button"
+          title="Undo (Ctrl/Cmd+Z)"
+          aria-label="Undo"
+          disabled
+        >
+          <svg viewBox="0 0 20 20">
+            <path
+              d="M7 7 3.5 10.5 7 14M4 10.5h7a5 5 0 1 1 0 10"
+              transform="translate(0 -2)"
+            />
+          </svg>
+        </button>
+        <button
+          class="icon-button"
+          id="redo-button"
+          title="Redo (Ctrl/Cmd+Shift+Z)"
+          aria-label="Redo"
+          disabled
+        >
+          <svg viewBox="0 0 20 20">
+            <path
+              d="m13 7 3.5 3.5L13 14m3-3.5H9a5 5 0 1 0 0 10"
+              transform="translate(-2 -2)"
+            />
+          </svg>
+        </button>
+        <button
+          class="icon-button help-button"
+          id="help-button"
+          title="How to use Prism"
+          aria-label="How to use Prism"
+        >
+          <svg viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="7.2" />
+            <path
+              d="M8.3 7.4a1.8 1.8 0 1 1 3.3 1c-.8 1.1-1.7 1.2-1.7 2.7M10 14v.1"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <main class="workspace">
+        <aside class="toolbox">
+          <div class="panel-heading">
+            <span class="eyebrow">BUILD YOUR SCENE</span>
+            <span class="heading-note">Add an element</span>
+          </div>
+
+          <section class="tool-group" aria-labelledby="sources-label">
+            <h2 id="sources-label" class="group-title">
+              SOURCES <span>01</span>
+            </h2>
+            <button class="element-card" data-add="laser">
+              <span class="element-icon icon-laser"><i></i></span>
+              <span class="element-copy"
+                ><strong>Laser</strong><small>Single wavelength</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+            <button class="element-card" data-add="white">
+              <span class="element-icon icon-white"><i></i></span>
+              <span class="element-copy"
+                ><strong>White light</strong
+                ><small>Full visible spectrum</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+          </section>
+
+          <section
+            class="tool-group optics-group"
+            aria-labelledby="optics-label"
+          >
+            <h2 id="optics-label" class="group-title">
+              OPTICS <span>02</span>
+            </h2>
+            <button class="element-card" data-add="mirror">
+              <span class="element-icon icon-mirror"><i></i></span>
+              <span class="element-copy"
+                ><strong>Plane mirror</strong
+                ><small>Reflective surface</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+            <button class="element-card" data-add="curved">
+              <span class="element-icon icon-curved"><i></i></span>
+              <span class="element-copy"
+                ><strong>Curved mirror</strong
+                ><small>Concave reflector</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+            <button class="element-card" data-add="prism">
+              <span class="element-icon icon-prism"><i></i></span>
+              <span class="element-copy"
+                ><strong>Prism</strong><small>Dispersive glass</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+            <button class="element-card" data-add="slab">
+              <span class="element-icon icon-slab"><i></i></span>
+              <span class="element-copy"
+                ><strong>Glass block</strong><small>Parallel faces</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+            <button class="element-card" data-add="tube">
+              <span class="element-icon icon-tube"><i></i></span>
+              <span class="element-copy"
+                ><strong>Mirror tube</strong
+                ><small>Reflective inside</small></span
+              >
+              <span class="add-mark">+</span>
+            </button>
+          </section>
+
+          <div class="toolbox-foot">
+            <span class="foot-spark">✳</span>
+            <p>
+              Drag an element to move it.<br />Grab its <b>lime handle</b> to
+              rotate.
+            </p>
+          </div>
+        </aside>
+
+        <section class="bench-column">
+          <div class="bench-heading">
+            <div>
+              <span class="eyebrow">LIGHT, IN MOTION</span>
+              <h1>Make light take a turn<span>.</span></h1>
+              <p>Place a source. Bend a beam. See where it goes.</p>
+            </div>
+            <div class="bench-meta">
+              <span class="bench-icon" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path d="M3 12h8m0 0 8-7m-8 7 8 7" />
+                  <circle cx="11" cy="12" r="2" /></svg
+              ></span>
+              <span><b>2D OPTICAL BENCH</b><small>2.0 × 1.24 m</small></span>
+            </div>
+          </div>
+
+          <div class="bench-frame">
+            <div class="bench-topline">
+              <div class="bench-live-label">
+                <span class="mini-live"></span
+                ><span id="scene-title">SPECTRUM STUDY</span>
+              </div>
+              <span id="scene-count" class="scene-count"
+                >01 SOURCE <i>·</i> 01 OPTIC</span
+              >
+              <button
+                class="frame-action"
+                id="reset-view-button"
+                title="Reset experiment"
+              >
+                ↺ <span>Reset</span>
+              </button>
+            </div>
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas
+                id="optics-canvas"
+                aria-label="Interactive optical bench. Select and drag elements; use the lime handles to rotate."
+              ></canvas>
+              <div class="canvas-caption canvas-caption-left">
+                <span class="axis-mark">x</span> OPTICAL RAIL <i>—</i> 0.0 m
+              </div>
+              <div class="canvas-caption canvas-caption-right">
+                <span class="measure-tick"></span> 25 cm
+              </div>
+              <div class="canvas-hint" id="canvas-hint">
+                <span class="hint-pointer">↖</span> pick up the light
+              </div>
+              <div class="canvas-empty" id="empty-hint" hidden>
+                Nothing in the way yet. Add a mirror or prism to bend the beam.
+              </div>
+              <button
+                class="canvas-zoom"
+                id="center-button"
+                title="Toggle bench grid"
+                aria-label="Toggle bench grid"
+              >
+                <svg viewBox="0 0 20 20">
+                  <path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4M3 10h14" />
+                </svg>
+              </button>
+            </div>
+            <div class="transport">
+              <button
+                class="play-button"
+                id="play-button"
+                aria-label="Pause simulation"
+                title="Pause simulation"
+              >
+                <svg class="pause-icon" viewBox="0 0 18 18">
+                  <path d="M6 4v10M12 4v10" />
+                </svg>
+                <svg class="play-icon" viewBox="0 0 18 18">
+                  <path d="m6 4 8 5-8 5z" />
+                </svg>
+              </button>
+              <button
+                class="restart-button"
+                id="restart-button"
+                title="Rewind to start"
+                aria-label="Rewind to start"
+              >
+                <svg viewBox="0 0 18 18"><path d="M4 5v8m10-8-8 4 8 4z" /></svg>
+              </button>
+              <div class="transport-time">
+                <span class="transport-clock">T</span
+                ><b id="time-readout">0.00</b><small id="time-unit">ns</small>
+              </div>
+              <input
+                id="time-range"
+                class="time-range"
+                type="range"
+                min="0"
+                max="10000000000"
+                step="1000000"
+                value="0"
+                aria-label="Simulation time"
+              />
+              <div
+                class="duration-control"
+                title="Timeline duration, up to 60 seconds"
+              >
+                <span class="speed-label">TIME RANGE</span>
+                <input
+                  id="duration-input"
+                  type="number"
+                  min="0.01"
+                  max="60"
+                  step="any"
+                  value="10"
+                  aria-label="Timeline duration"
+                />
+                <select id="duration-unit" aria-label="Timeline duration unit">
+                  <option value="1">ns</option>
+                  <option value="1000">µs</option>
+                  <option value="1000000">ms</option>
+                  <option value="1000000000" selected>s</option>
+                </select>
+              </div>
+              <div
+                class="speed-control light-speed-control"
+                title="Propagation speed used by this simulation"
+              >
+                <span class="speed-label">SIMULATED c</span
+                ><select
+                  id="speed-select"
+                  aria-label="Simulated speed of light"
+                >
+                  <option value="0.1">0.1 m/s</option>
+                  <option value="0.5">0.5 m/s</option>
+                  <option value="1" selected>1 m/s</option>
+                  <option value="5">5 m/s</option>
+                  <option value="20">20 m/s</option>
+                  <option value="299792458">real c</option></select
+                ><svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-footer">
+            <span class="physics-note"
+              ><span class="physics-star">✳</span> 2.00 m bench <i>·</i> real-c
+              crossing: 6.67 ns <i>·</i> Snell’s law</span
+            >
+            <span class="key-hint"
+              ><kbd>Q</kbd><kbd>E</kbd> rotate <i>·</i>
+              <kbd>DEL</kbd> remove</span
+            >
+          </div>
+        </section>
+
+        <aside class="inspector" id="inspector">
+          <div class="inspector-header">
+            <span class="eyebrow">SCENE DETAILS</span>
+            <button
+              class="icon-button inspector-menu"
+              id="clear-selection"
+              title="Clear selection"
+              aria-label="Clear selection"
+            >
+              <svg viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+            </button>
+          </div>
+          <div id="inspector-content"></div>
+          <div class="inspector-bottom">
+            <span class="info-dot">i</span>
+            <p id="physics-description">
+              Glass bends each wavelength by a slightly different amount. The
+              violet end turns a little more than the red.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog class="help-dialog" id="help-dialog">
+      <form method="dialog">
+        <div class="dialog-mark">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+        </div>
+        <button class="icon-button dialog-close" aria-label="Close help">
+          <svg viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+        </button>
+        <span class="eyebrow">A LITTLE FIELD GUIDE</span>
+        <h2>Curiosity, at the speed of light.</h2>
+        <p>
+          Prism traces light as rays through ideal optical surfaces. Choose an
+          experiment, then add and rearrange parts on the bench.
+        </p>
+        <ul>
+          <li><b>Move</b> anything by dragging it.</li>
+          <li><b>Rotate</b> with the lime handle, or tap Q and E.</li>
+          <li>
+            <b>Slow light</b> with the metres-per-second menu. Pause and scrub
+            the clock whenever you like.
+          </li>
+          <li>
+            <b>Explore</b> white light through glass to see wavelength-dependent
+            color.
+          </li>
+        </ul>
+        <p class="dialog-footnote">
+          Glass uses a BK7-like dispersion model; rays follow Snell’s law and
+          specular reflection.
+        </p>
+        <button class="primary-button dialog-done">
+          Let's play <span>↗</span>
+        </button>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
