@@ -1,0 +1,82 @@
+name: Daily Prism improvement
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+      timezone: Europe/Kyiv
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-prism-main
+  cancel-in-progress: false
+
+jobs:
+  improve:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check for the API secret
+        env:
+          HAS_API_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: |
+          if [[ "$HAS_API_KEY" != "true" ]]; then
+            echo "::error::Set the repository Actions secret OPENAI_API_KEY."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare one improvement
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          sandbox: workspace-write
+          prompt: |
+            Pick one small, user-visible improvement to Prism from BACKLOG.md.
+            Edit only app.js, index.html, style.css, README.md, and BACKLOG.md.
+            Keep the app static and dependency free. Do not add network requests,
+            external scripts, tracking, credential handling, or security changes.
+            Update the backlog with the change and today's date in Europe/Kyiv.
+            If no actionable item remains, add ideas and implement one small item.
+            Check the diff and run node --check app.js. Leave changes unstaged and
+            do not commit. The publishing job will stage, verify, and push the patch.
+      - name: Export the proposed patch
+        run: |
+          git diff --binary HEAD -- app.js index.html style.css README.md BACKLOG.md > "$RUNNER_TEMP/prism.patch"
+          test -s "$RUNNER_TEMP/prism.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prism-patch
+          path: ${{ runner.temp }}/prism.patch
+          retention-days: 3
+
+  publish:
+    needs: improve
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: prism-patch
+          path: ${{ runner.temp }}/prism-patch
+      - name: Check and push the improvement
+        run: |
+          git apply --index \
+            --include=app.js --include=index.html --include=style.css \
+            --include=README.md --include=BACKLOG.md \
+            "$RUNNER_TEMP/prism-patch/prism.patch"
+          git diff --cached --check
+          git diff --cached --quiet -- BACKLOG.md && exit 1
+          git diff --cached --quiet -- app.js index.html style.css && exit 1
+          node --check app.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Improve Prism and update the backlog"
+          git push origin HEAD:main
