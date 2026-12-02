@@ -121,7 +121,7 @@ button:disabled { cursor: default; }
 .canvas-caption-left i { color: #4b625b; font-style: normal; }
 .canvas-caption-right { right: 14px; display: flex; align-items: center; gap: 5px; }
 .axis-mark { color: #b7c678; font: 500 8px/1 var(--mono); }
-.measure-tick { display: inline-block; width: 25px; height: 3px; border-left: 1px solid #657c71; border-right: 1px solid #657c71; border-bottom: 1px solid #657c71; opacity: .7; }
+.measure-tick { display: inline-block; height: 3px; border-left: 1px solid #657c71; border-right: 1px solid #657c71; border-bottom: 1px solid #657c71; opacity: .7; }
 .canvas-hint { position: absolute; right: 14px; top: 12px; padding: 6px 8px; border: 1px solid rgba(220,240,226,.07); border-radius: 5px; background: rgba(12,23,24,.49); color: #91a49a; font: 400 8px/1 var(--mono); letter-spacing: .025em; pointer-events: none; opacity: .82; transition: opacity .25s; }
 .canvas-hint.is-hidden { opacity: 0; }
 .hint-pointer { margin-right: 4px; color: #d6ee9b; font-size: 10px; }

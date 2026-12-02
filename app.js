@@ -1,5 +1,6 @@
 const WORLD = { width: 1000, height: 620 };
 const METERS_PER_PX = 0.002;
+const SCALE_BAR_METERS = 0.25;
 // Dense spectral sampling makes a beam read as a continuous field while each
 // sample still follows the same geometric-optics path.
 const WHITE_RAYS = 161;
@@ -68,6 +69,7 @@ const typeInfo = {
 const els = {
   canvas: document.querySelector("#optics-canvas"),
   canvasWrap: document.querySelector("#canvas-wrap"),
+  scaleBar: document.querySelector(".measure-tick"),
   inspector: document.querySelector("#inspector-content"),
   info: document.querySelector("#physics-description"),
   play: document.querySelector("#play-button"),
@@ -669,6 +671,8 @@ function retrace(resetClock = false) {
 function resizeCanvas() {
   const rect = els.canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
+  const benchWidthMeters = WORLD.width * METERS_PER_PX;
+  els.scaleBar.style.width = `${(SCALE_BAR_METERS / benchWidthMeters) * rect.width}px`;
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   els.canvas.width = Math.round(rect.width * dpr);
   els.canvas.height = Math.round(rect.height * dpr);
